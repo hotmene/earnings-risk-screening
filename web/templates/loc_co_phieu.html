@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bộ lọc rủi ro lợi nhuận</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mu:#667085;--bd:#e3e7ee;--ac:#1f5fbf;--ok:#14803c;--wn:#b7791f;--rk:#c0392b;--okbg:#e6f5ec;--wnbg:#fdf3dc;--rkbg:#fbe9e7}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1a2029;--tx:#e8ecf2;--mu:#98a2b3;--bd:#2a323e;--ac:#6ea0f0;--ok:#5ed08a;--wn:#f0c36a;--rk:#f08a7e;--okbg:#17301f;--wnbg:#352c14;--rkbg:#3a1d1a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--mu);margin:0 0 16px}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+input,select{width:100%;padding:7px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx);font:inherit}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button{padding:7px 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;cursor:pointer;font:inherit}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button:hover{filter:brightness(.96)}
+.cnt{margin-left:auto;color:var(--mu)}
+.tw{overflow:auto;border:1px solid var(--bd);border-radius:10px;background:var(--card);max-height:640px}
+table{border-collapse:collapse;width:100%;min-width:1280px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{position:sticky;top:0;background:var(--card);cursor:pointer;font-size:12px;color:var(--mu);z-index:1}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}
+tr:hover td{background:var(--bg)}tr.sel td{background:var(--bg)}td.s{font-weight:600;color:var(--ac);cursor:pointer}
+.b{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px}.b.Cao{background:var(--rkbg);color:var(--rk)}.b.Thấp{background:var(--okbg);color:var(--ok)}.b.Trung{background:var(--wnbg);color:var(--wn)}
+.bar{display:inline-block;width:44px;height:6px;background:var(--bd);border-radius:3px;margin-right:6px;vertical-align:middle}.bar i{display:block;height:100%;border-radius:3px;background:var(--rk)}
+.neg{color:var(--rk)}
+#det{display:none}#det h2{margin:0 0 8px;font-size:16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px}.kv span:nth-child(odd){color:var(--mu)}
+ul{margin:4px 0 0;padding-left:18px}.note{font-size:12px;color:var(--mu);margin-top:10px}
+.warn{border-left:3px solid var(--wn);background:var(--wnbg);padding:10px 12px;border-radius:6px;font-size:13px}
+</style></head><body><div class="wrap">
+<h1>Bộ lọc rủi ro lợi nhuận — doanh nghiệp phi tài chính</h1>
+<p class="sub">Điểm chấm từ mô hình Random Forest trên BCTC hợp nhất năm 2025 (HOSE, HNX, UPCOM). Mô hình ước lượng khả năng LNST công ty mẹ năm 2026 thay đổi so với 2025.</p>
+<div class="warn"><b>Lưu ý:</b> đây là sản phẩm học tập, dùng dữ liệu công khai từ WiData. Mô hình dự báo lợi nhuận, không dự báo giá cổ phiếu và không phải khuyến nghị đầu tư. Khả năng phân biệt ở mức vừa phải (AUC ngoài mẫu khoảng 0,67–0,72 cho nhãn "giảm mạnh"), chỉ nên dùng như bộ lọc hỗ trợ bên cạnh phân tích của nhà tư vấn.</div>
+<div class="panel" style="margin-top:14px"><div class="grid">
+<div><label>Tìm mã</label><input id="q" placeholder="VD: FPT, HPG"></div>
+<div><label>Sàn</label><select id="ex"><option value="">Tất cả</option></select></div>
+<div><label>Ngành</label><select id="ind"><option value="">Tất cả</option></select></div>
+<div><label>Nhóm rủi ro giảm mạnh</label><select id="grp"><option value="">Tất cả</option><option>Thấp</option><option>Trung bình</option><option>Cao</option><option value="!Cao">Loại nhóm Cao</option></select></div>
+<div><label>P(giảm mạnh) tối đa (%)</label><input id="mxd" type="number" min="0" max="100" placeholder="VD: 30"></div>
+<div><label>P(tăng mạnh) tối thiểu (%)</label><input id="mnr" type="number" min="0" max="100" placeholder="VD: 40"></div>
+<div><label>ROE tối thiểu (%)</label><input id="roe" type="number" placeholder="VD: 15"></div>
+<div><label>Tăng trưởng LNST 2025 tối thiểu (%)</label><input id="g" type="number" placeholder="VD: 25"></div>
+<div><label>Nợ/Tổng tài sản tối đa (%)</label><input id="debt" type="number" placeholder="VD: 60"></div>
+<div><label>LNST 2025 tối thiểu (tỷ đồng)</label><input id="ni" type="number" placeholder="VD: 100"></div>
+<div><label>P/E tối đa (lãi dương)</label><input id="pe" type="number" placeholder="VD: 15"></div>
+<div><label>KH LNST 2026 so với 2025 tối thiểu (%)</label><input id="khg" type="number" placeholder="VD: 10"></div>
+</div>
+<div class="row"><button class="p" id="pc">Kiểu CANSLIM + loại rủi ro cao</button><button id="pl">Rủi ro thấp, ROE ≥ 12%</button><button id="rs">Đặt lại</button><button id="ex2">Xuất CSV</button><span class="cnt" id="cnt"></span></div></div>
+<div class="tw"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="panel" id="det" style="margin-top:14px"></div>
+<p class="note">Giải thích: <b>Vốn hóa</b> lấy ngày giao dịch cuối ≤ 31/3/2026; <b>P/E</b> = vốn hóa / LNST mẹ 2025 (chỉ khi lãi); <b>KH LNST 2026</b> là kế hoạch do doanh nghiệp công bố (thường bảo thủ, nhiều doanh nghiệp đặt kế hoạch theo công thức đơn giản). <b>P(giảm mạnh)</b> = xác suất LNST công ty mẹ giảm hơn 1% tổng tài sản; <b>P(tăng mạnh)</b> = xác suất tăng hơn 1% tổng tài sản; <b>P(tăng)</b> = xác suất tăng (bất kỳ mức nào). Nhóm rủi ro chia theo thứ hạng P(giảm mạnh) trong toàn bộ danh sách: Cao = 20% cao nhất, Trung bình = 40% tiếp theo, Thấp = 40% còn lại. Xác suất của Random Forest chưa được hiệu chỉnh, nên đọc theo thứ hạng là chính. Doanh nghiệp vừa tăng lợi nhuận mạnh thường có xác suất giảm cao hơn do hiệu ứng hồi quy về trung bình.</p>
+</div>
+<script>
+const D=__DATA__;
+const cols=[["s","Mã"],["ex","Sàn"],["ind","Ngành"],["ni","LNST mẹ (tỷ)"],["g","Tăng trưởng LNST"],["roe","ROE"],["nm","Biên ròng"],["debt","Nợ/TTS"],["mc","Vốn hóa (tỷ)"],["pe","P/E"],["kh","KH LNST 2026 (tỷ)"],["khg","KH so với 2025"],["pd_","P(giảm mạnh)"],["pr","P(tăng mạnh)"],["pu","P(tăng)"],["grp","Nhóm rủi ro"]];
+const $=id=>document.getElementById(id);let sortK="pd_",asc=true,cur=[];
+const pc=v=>v==null?"–":(v*100).toFixed(1)+"%",nf=v=>v==null?"–":v.toLocaleString("vi-VN",{maximumFractionDigits:0});
+[...new Set(D.map(x=>x.ex))].sort().forEach(v=>$("ex").insertAdjacentHTML("beforeend",`<option>${v}</option>`));
+[...new Set(D.map(x=>x.ind))].sort().forEach(v=>$("ind").insertAdjacentHTML("beforeend",`<option>${v}</option>`));
+$("hd").innerHTML=cols.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join("");
+document.querySelectorAll("th").forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(sortK==k)asc=!asc;else{sortK=k;asc=true}render()});
+const num=id=>{const v=$(id).value;return v===""?null:parseFloat(v)};
+function filt(){const q=$("q").value.trim().toUpperCase().split(/[ ,]+/).filter(Boolean),ex=$("ex").value,ind=$("ind").value,grp=$("grp").value,mxd=num("mxd"),mnr=num("mnr"),roe=num("roe"),g=num("g"),debt=num("debt"),ni=num("ni"),pe=num("pe"),khg=num("khg");
+return D.filter(x=>(!q.length||q.some(t=>x.s.includes(t)))&&(!ex||x.ex==ex)&&(!ind||x.ind==ind)&&(!grp||(grp[0]=="!"?x.grp!=grp.slice(1):x.grp==grp))&&(mxd==null||x.pd_*100<=mxd)&&(mnr==null||x.pr*100>=mnr)&&(roe==null||(x.roe!=null&&x.roe*100>=roe))&&(g==null||(x.g!=null&&x.g*100>=g))&&(debt==null||(x.debt!=null&&x.debt*100<=debt))&&(ni==null||(x.ni!=null&&x.ni>=ni))&&(pe==null||(x.pe!=null&&x.pe<=pe))&&(khg==null||(x.khg!=null&&x.khg*100>=khg)))}
+function render(){cur=filt().sort((a,b)=>{let u=a[sortK],v=b[sortK];if(u==null)return 1;if(v==null)return-1;return(u>v?1:u<v?-1:0)*(asc?1:-1)});
+$("cnt").textContent=`${cur.length} / ${D.length} mã`;
+$("tb").innerHTML=cur.slice(0,400).map(x=>`<tr><td class="s" data-s="${x.s}">${x.s}</td><td>${x.ex}</td><td>${x.ind}</td><td>${nf(x.ni)}</td><td class="${x.g<0?'neg':''}">${pc(x.g)}</td><td class="${x.roe<0?'neg':''}">${pc(x.roe)}</td><td class="${x.nm<0?'neg':''}">${pc(x.nm)}</td><td>${pc(x.debt)}</td><td>${nf(x.mc)}</td><td>${x.pe==null?"–":x.pe.toFixed(1)}</td><td>${nf(x.kh)}</td><td class="${x.khg<0?'neg':''}">${pc(x.khg)}</td><td><span class="bar"><i style="width:${Math.min(100,x.pd_*100)}%"></i></span>${pc(x.pd_)}</td><td>${pc(x.pr)}</td><td>${pc(x.pu)}</td><td><span class="b ${x.grp.split(' ')[0]}">${x.grp}</span></td></tr>`).join("");
+document.querySelectorAll("td.s").forEach(t=>t.onclick=()=>detail(t.dataset.s))}
+function detail(s){const x=D.find(d=>d.s==s);const d=$("det");d.style.display="block";
+d.innerHTML=`<h2>${x.s} — ${x.ind} (${x.ex})</h2><div class="two"><div><div class="kv"><span>LNST mẹ 2025</span><span>${nf(x.ni)} tỷ đồng</span><span>Doanh thu 2025</span><span>${nf(x.rev)} tỷ đồng</span><span>Tăng trưởng LNST</span><span>${pc(x.g)}</span><span>ROE / ROA</span><span>${pc(x.roe)} / ${pc(x.roa)}</span><span>Biên gộp / Biên ròng</span><span>${pc(x.gm)} / ${pc(x.nm)}</span><span>Nợ/Tổng tài sản</span><span>${pc(x.debt)}</span><span>Vốn hóa (31/3/2026)</span><span>${nf(x.mc)} tỷ đồng</span><span>P/E / P/B (theo LNST, VCSH 2025)</span><span>${x.pe==null?"–":x.pe.toFixed(1)} / ${x.pb==null?"–":x.pb.toFixed(2)}</span><span>KH LNST 2026 của DN</span><span>${x.kh==null?"–":nf(x.kh)+" tỷ ("+pc(x.khg)+" so với 2025)"}</span><span>Thanh toán hiện hành</span><span>${x.cur==null?"–":x.cur.toFixed(2)}</span><span>CFO/Tổng tài sản</span><span>${pc(x.cfo)}</span></div></div>
+<div><div class="kv"><span>P(giảm mạnh)</span><span><b>${pc(x.pd_)}</b> — nhóm <span class="b ${x.grp.split(' ')[0]}">${x.grp}</span></span><span>P(tăng mạnh)</span><span>${pc(x.pr)}</span><span>P(tăng)</span><span>${pc(x.pu)}</span></div>
+<p style="margin:10px 0 0"><b>Yếu tố làm tăng rủi ro giảm:</b></p><ul>${x.rk.map(v=>`<li>${v}</li>`).join("")}</ul><p style="margin:10px 0 0"><b>Yếu tố làm giảm rủi ro:</b></p><ul>${x.sf.map(v=>`<li>${v}</li>`).join("")}</ul></div></div>
+<p class="note">Các yếu tố lấy từ đóng góp của mô hình Logit trên cùng nhãn (xấp xỉ), để dễ giải thích; điểm số lấy từ Random Forest.</p>`;d.scrollIntoView({behavior:"smooth",block:"nearest"})}
+const set=o=>{["q","ex","ind","grp","mxd","mnr","roe","g","debt","ni","pe","khg"].forEach(i=>$(i).value=o[i]??"");render()};
+$("pc").onclick=()=>set({roe:15,g:25,grp:"!Cao"});$("pl").onclick=()=>{set({roe:12,grp:"Thấp"})};$("rs").onclick=()=>set({});
+["q","ex","ind","grp","mxd","mnr","roe","g","debt","ni","pe","khg"].forEach(i=>$(i).addEventListener("input",render));
+$("ex2").onclick=()=>{const h=["Mã","Sàn","Ngành","LNST mẹ (tỷ)","Tăng trưởng LNST","ROE","Biên ròng","Nợ/TTS","Vốn hóa (tỷ)","P/E","KH LNST 2026 (tỷ)","KH so với 2025","P(giảm mạnh)","P(tăng mạnh)","P(tăng)","Nhóm rủi ro"];
+const r=cur.map(x=>[x.s,x.ex,x.ind,x.ni,x.g,x.roe,x.nm,x.debt,x.mc,x.pe,x.kh,x.khg,x.pd_,x.pr,x.pu,x.grp].map(v=>v==null?"":`"${v}"`).join(","));
+const b=new Blob(["﻿"+h.join(",")+"\n"+r.join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="loc_co_phieu.csv";a.click()};
+render();
+</script></body></html>
