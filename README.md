@@ -40,8 +40,5 @@ Các bước: panel → qc → market → features → baseline → ablation →
 Back end chỉ cần đọc `outputs/scores/scores_fy2025.json` (danh sách mã, mỗi mã gồm chỉ số, P(giảm mạnh), nhóm rủi ro,
 yếu tố tác động) và trả về cho giao diện thay cho `__DATA__`. Lọc hiện chạy ở JavaScript phía trình duyệt.
 
-## Chưa có
-Giá điều chỉnh 31/3 (`eod_adjust`) cho H5 (danh mục): làm mới hạn mức WiData ngày 27/11/2026.
-
 ## Về dữ liệu
 Dữ liệu báo cáo tài chính và vốn hóa lấy từ WiData nên không được đưa lên kho này (`data/raw`, `data/interim`, `data/processed` và file Excel trong `outputs/reports` bị loại bằng `.gitignore`). Kho gồm mã nguồn, các bảng kết quả mô hình, hình kiểm định, điểm rủi ro FY2025 (`outputs/scores`) và trang web lọc đã dựng (`web/dist`). Muốn chạy lại từ đầu, cần tự thu thập dữ liệu theo quy ước trong `src/bctt/collect/README.md`.
